@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+<meta name="description" content="2027 만다라트 — 여덟 영역의 목표를 채우고 폰·데스크톱 배경화면 PNG로 내보내세요." />
+<link rel="icon" href="data:," />
+<title>2027 만다라트</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  /* v4: iOS-style grouped layout. Flat system gray ground, white grouped cards,
+     one accent. Blur only on the nav bar, dock and sheet. Export PNGs stay light. */
+  :root {
+    color-scheme: light dark;
+    --bg: #f2f2f7;
+    --card: #ffffff;
+    --text: #1c1c1e;
+    --sub: #6c6c70;
+    --faint: #8e8e93;
+    --line: rgba(60, 60, 67, .14);
+    --tile: #f2f2f7;
+    --tile-hover: #e8e8ed;
+    --tile-blue: #e5f0fd;
+    --tile-blue-hover: #d3e5fb;
+    --blue: #0071e3;
+    --blue-hover: #0077ed;
+    --btn-gray: #f2f2f7;
+    --hover: rgba(0, 0, 0, .04);
+    --center-bg: #1c1c1e; --center-fg: #ffffff;
+    --bar-bg: rgba(60, 60, 67, .14);
+    --glass: rgba(249, 249, 251, .82);
+    --toast-bg: #1c1c1e; --toast-text: #ffffff;
+    --danger: #d70015;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000; --card: #1c1c1e; --text: #f5f5f7; --sub: #aeaeb2; --faint: #8e8e93;
+      --line: rgba(84, 84, 88, .55);
+      --tile: #2c2c2e; --tile-hover: #3a3a3c;
+      --tile-blue: rgba(10, 132, 255, .22); --tile-blue-hover: rgba(10, 132, 255, .32);
+      --blue: #0a84ff; --blue-hover: #409cff;
+      --btn-gray: #2c2c2e; --hover: rgba(255, 255, 255, .06);
+      --center-bg: #f5f5f7; --center-fg: #1c1c1e;
+      --bar-bg: rgba(235, 235, 245, .18);
+      --glass: rgba(28, 28, 30, .82);
+      --toast-bg: #f5f5f7; --toast-text: #1c1c1e;
+      --danger: #ff453a;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: var(--bg); color: var(--text);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: 40px 28px calc(48px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  button, textarea { font: inherit; }
+  button { cursor: pointer; }
+  .navbar { display: none; }
+  .grab { display: none; }
+
+  /* ---- desktop / pad landscape: sidebar + content ---- */
+  .window {
+    max-width: 1240px; margin: 0 auto;
+    display: grid;
+    grid-template-columns: 372px minmax(0, 1fr);
+    grid-template-areas: "side head" "side board" "side foot";
+    grid-template-rows: auto auto 1fr;
+    column-gap: 28px; row-gap: 20px;
+    align-items: start;
+  }
+  .window-head { grid-area: head; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding: 4px 4px 0; }
+  .window-head .over { margin: 0; font-size: 15px; font-weight: 500; color: var(--sub); }
+  h1 { margin: 2px 0 0; font-size: 40px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.15; }
+  .sub { margin: 8px 0 0; color: var(--sub); font-size: 15px; line-height: 1.55; }
+
+  .progress { width: 170px; flex: none; padding-bottom: 6px; }
+  .progress-row { display: flex; align-items: baseline; justify-content: space-between; font-size: 13px; color: var(--sub); margin-bottom: 7px; }
+  .progress-row .num { font-size: 13px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+  .bar { height: 6px; border-radius: 999px; background: var(--bar-bg); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--blue); transition: width .3s ease; }
+
+  .sidebar { grid-area: side; display: flex; flex-direction: column; gap: 24px; }
+  .side-label { margin: 0 0 7px; padding: 0 16px; font-size: 13px; font-weight: 500; color: var(--sub); }
+  .side-label label { cursor: pointer; }
+  .pledge-label { display: flex; justify-content: space-between; align-items: baseline; }
+  .pledge-label span { font-variant-numeric: tabular-nums; }
+
+  .pledge textarea {
+    display: block; width: 100%; min-height: 88px; resize: none;
+    border: 0; border-radius: 16px; padding: 16px;
+    font-size: 18px; font-weight: 600; line-height: 1.45; letter-spacing: -0.01em; text-align: center;
+    background: var(--card); color: var(--text); outline: none;
+  }
+  .pledge textarea::placeholder { color: var(--faint); font-weight: 500; }
+  .pledge textarea:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 35%, transparent); }
+
+  .editor { border-radius: 16px; padding: 16px; background: var(--card); }
+  .editor-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .editor-title { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+  .editor-title .tag { display: inline-block; background: var(--tile-blue); color: var(--blue); padding: 3px 10px; margin-right: 8px; border-radius: 999px; font-size: 13px; font-weight: 600; vertical-align: 1px; }
+  .sheet-close { display: none; align-items: center; min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--blue); font-size: 16px; font-weight: 600; }
+  .editor-count { font-size: 12.5px; color: var(--sub); font-weight: 500; white-space: nowrap; }
+  .editor textarea {
+    display: block; width: 100%; min-height: 64px; resize: none;
+    border: 0; border-radius: 12px; padding: 12px 14px;
+    font-size: 16px; line-height: 1.5; font-weight: 500; outline: none;
+    background: var(--tile); color: var(--text);
+  }
+  .editor textarea::placeholder { color: var(--faint); }
+  .editor textarea:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 35%, transparent); }
+  .hint { margin: 8px 0 0; font-size: 14px; color: var(--sub); line-height: 1.5; }
+  .editor-btns { display: flex; gap: 8px; margin-top: 12px; }
+  .btn { min-height: 44px; padding: 10px 16px; border: 0; border-radius: 12px; background: var(--btn-gray); color: var(--blue); font-weight: 600; font-size: 15px; }
+  .btn:active { opacity: .7; }
+  .btn.primary { background: var(--blue); color: #fff; }
+  .btn.primary:hover { background: var(--blue-hover); }
+  .btn.grow { flex: 1; }
+  .btn:disabled { opacity: .3; cursor: default; }
+
+  .dock {
+    display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+    padding: 10px 16px calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background: var(--glass); border-top: 1px solid var(--line);
+    -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px);
+  }
+  .dock .btn { width: 100%; min-height: 50px; font-size: 16px; border-radius: 14px; }
+
+  /* grouped list: areas */
+  .area-list { display: flex; flex-direction: column; background: var(--card); border-radius: 16px; overflow: hidden; }
+  .area-item {
+    display: flex; align-items: center; gap: 10px;
+    min-height: 46px; padding: 0 16px;
+    border: 0; background: transparent; color: var(--text);
+    font-size: 16px; font-weight: 400; text-align: left; position: relative;
+  }
+  .area-item + .area-item::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--line); }
+  .area-item > span { flex: 1; }
+  .area-item::after { content: "›"; color: var(--faint); font-size: 20px; line-height: 1; }
+  .area-item:hover { background: var(--hover); }
+  .area-item.active { background: var(--tile-blue); color: var(--blue); }
+  .area-item.active::after { color: var(--blue); }
+
+  .skin-list { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px; background: var(--card); border-radius: 16px; }
+  .skin-btn { min-height: 38px; padding: 6px 14px; border: 0; border-radius: 999px; background: var(--tile); color: var(--text); font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .skin-btn:hover { background: var(--tile-hover); }
+  .skin-btn.active { background: var(--blue); color: #fff; }
+
+  /* export: control-center style tiles */
+  .export { margin-top: 0; }
+  .export-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .xtile {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    min-height: 104px; padding: 14px 6px; border: 0; border-radius: 18px;
+    background: var(--card); color: var(--text); text-align: center;
+  }
+  .xtile svg { width: 30px; height: 30px; fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 4px; }
+  .xtile b { font-size: 14px; font-weight: 600; }
+  .xtile small { font-size: 12px; color: var(--sub); }
+  .xtile:active { opacity: .7; }
+  .xtile.primary { background: var(--blue); color: #fff; }
+  .xtile.primary svg { stroke: #fff; }
+  .xtile.primary small { color: rgba(255, 255, 255, .8); }
+  .save-note { margin: 12px 16px 0; font-size: 13px; color: var(--sub); line-height: 1.55; }
+  .reset-row { margin: 6px 12px 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .link-btn { min-height: 36px; padding: 6px 4px; border: 0; background: none; color: var(--sub); font-size: 13px; font-weight: 500; }
+  .link-btn.danger { color: var(--danger); }
+  .confirm-text { font-size: 13px; font-weight: 600; }
+
+  /* ---- board in a white card ---- */
+  .pane { grid-area: board; min-width: 0; }
+  .board-box { container-type: inline-size; position: sticky; top: 24px; background: var(--card); border-radius: 24px; padding: 24px; }
+  .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4cqw; user-select: none; }
+  .block { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9cqw; }
+  .cell {
+    aspect-ratio: 1 / 1; border: 0; border-radius: 22%;
+    background: var(--tile); color: var(--text);
+    padding: 4%; display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: 1.5cqw; line-height: 1.3; font-weight: 400; letter-spacing: -0.01em;
+    word-break: keep-all; overflow-wrap: anywhere; min-height: 0;
+  }
+  .cell span { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+  .cell.area { cursor: pointer; background: var(--tile-blue); color: var(--blue); font-weight: 400; font-size: 1.9cqw; }
+  .cell.area:hover { background: var(--tile-blue-hover); }
+  .cell.center { background: var(--center-bg); color: var(--center-fg); font-weight: 400; font-size: 2.1cqw; cursor: default; }
+  .cell.editable:hover { background: var(--tile-hover); }
+  .cell.selected { box-shadow: inset 0 0 0 2px var(--blue); background: var(--tile-blue); }
+  .cell .plus { color: var(--faint); font-weight: 400; font-size: 2.1cqw; }
+
+  .pane-foot { grid-area: foot; padding: 0 8px 8px; display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; align-items: center; font-size: 13px; color: var(--sub); }
+  .pane-foot a { color: var(--blue); font-weight: 600; text-decoration: none; padding: 6px 0; }
+
+  .save-sheet { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .save-card { background: var(--card); border-radius: 20px; padding: 18px; max-width: 420px; width: 100%; max-height: 92vh; display: flex; flex-direction: column; gap: 12px; }
+  .save-msg { margin: 0; font-size: 14px; line-height: 1.55; color: var(--sub); }
+  .save-card img { width: 100%; min-height: 0; object-fit: contain; max-height: 62vh; border-radius: 12px; -webkit-touch-callout: default; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    background: var(--toast-bg); color: var(--toast-text); font-size: 14px; font-weight: 600;
+    padding: 12px 20px; border-radius: 999px; box-shadow: 0 10px 30px rgba(0, 0, 0, .22);
+    transition: opacity .2s ease, transform .2s ease; z-index: 30; max-width: calc(100vw - 40px); text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 1100px) {
+    .window { grid-template-columns: 330px minmax(0, 1fr); column-gap: 22px; }
+    .board-box { padding: 20px; }
+  }
+
+  /* ---- phone / pad portrait: iOS single column ---- */
+  @media (max-width: 920px) {
+    body { padding: calc(8px + env(safe-area-inset-top, 0px)) 12px calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+    .navbar {
+      display: flex; align-items: center; justify-content: center;
+      position: fixed; top: 0; left: 0; right: 0; z-index: 12;
+      height: calc(44px + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px);
+      background: var(--glass); border-bottom: 1px solid var(--line);
+      -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px);
+      font-size: 17px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s ease;
+    }
+    body.nav-on .navbar { opacity: 1; }
+    .window { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "pledge" "board" "skins" "areas" "export" "foot"; row-gap: 22px; max-width: 720px; padding-top: 44px; }
+    .sidebar, .pane { display: contents; }
+    .window-head { flex-direction: column; align-items: stretch; gap: 14px; padding: 0 4px; }
+    h1 { font-size: 34px; }
+    .progress { width: 100%; display: flex; align-items: center; gap: 14px; padding-bottom: 0; }
+    .progress-row { margin-bottom: 0; gap: 10px; }
+    .bar { flex: 1; }
+    .pledge { grid-area: pledge; }
+    .board-box { grid-area: board; position: static; max-width: 640px; width: 100%; margin: 0 auto; padding: 8px; border-radius: 20px; }
+    .skins { grid-area: skins; }
+    .areas { grid-area: areas; }
+    .export { grid-area: export; }
+    .skin-list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .skin-list::-webkit-scrollbar { display: none; }
+    .area-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 8px; overflow: visible; }
+    .area-item { flex-direction: column; justify-content: center; min-height: 52px; padding: 7px 2px; background: var(--tile); border-radius: 12px; font-size: 14px; text-align: center; }
+    .area-item::before, .area-item::after { display: none; }
+    .area-item > span { flex: none; }
+    .area-item:hover { background: var(--tile); }
+    .area-item.active { background: var(--blue); color: #fff; }
+
+    .editor {
+      position: fixed; left: 8px; right: 8px; bottom: calc(8px + var(--kb, 0px)); z-index: 20;
+      border-radius: 22px; padding: 6px 16px 16px;
+      background: var(--glass);
+      -webkit-backdrop-filter: saturate(1.8) blur(24px); backdrop-filter: saturate(1.8) blur(24px);
+      box-shadow: 0 -6px 36px rgba(0, 0, 0, .18), 0 0 0 1px var(--line);
+      transform: translateY(calc(100% + 40px + var(--kb, 0px)));
+      visibility: hidden; transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s .28s;
+    }
+    body.sheet-open .editor { transform: translateY(var(--drag, 0px)); visibility: visible; transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+    body.sheet-drag .editor { transition: none; }
+    .grab { display: block; width: 36px; height: 5px; margin: 4px auto 10px; border-radius: 3px; background: var(--faint); opacity: .5; touch-action: none; }
+    .editor-head { touch-action: none; }
+    .editor textarea { background: var(--tile); min-height: 58px; }
+    .sheet-close { display: inline-flex; }
+    .dock { display: block; }
+    body.sheet-open .dock { display: none; }
+    .cell { scroll-margin-bottom: 330px; font-size: 3.1cqw; padding: 2.5%; line-height: 1.25; }
+    .cell.area { font-size: 3.5cqw; }
+    .cell span { -webkit-line-clamp: 3; }
+    .cell.center { font-size: 3.7cqw; }
+    .cell .plus { font-size: 3.6cqw; }
+    .pane-foot { padding: 0 4px; }
+  }
+
+  /* ---- v5: phone 3x3 zoom editor (tap an area) ---- */
+  .zoom { display: none; }
+  @media (max-width: 920px) {
+    .zoom:not([hidden]) {
+      display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 25;
+      background: var(--bg); padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+    }
+    body.zoom-open { overflow: hidden; }
+    .zoom-bar { display: flex; align-items: center; gap: 4px; padding: 8px 8px 4px; max-width: 480px; width: 100%; margin: 0 auto; }
+    .zoom-bar .nav { width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--card); color: var(--blue); font-size: 24px; line-height: 1; }
+    .zoom-title { flex: 1; text-align: center; font-size: 20px; font-weight: 600; letter-spacing: -0.01em; }
+    .zoom-done { min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--blue); font-size: 17px; font-weight: 600; }
+    .zoom-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px 16px 8px; max-width: 480px; width: 100%; margin: 0 auto; }
+    .zoom-grid textarea, .zoom-grid input {
+      width: 100%; aspect-ratio: 1 / 1; min-width: 0; border: 0; border-radius: 18px; padding: 12px 8px;
+      font: inherit; font-size: 16px; line-height: 1.35; font-weight: 400; letter-spacing: -0.01em; text-align: center;
+      color: var(--text); background: var(--card); outline: none; resize: none; word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .zoom-grid textarea::placeholder { color: var(--faint); }
+    .zoom-grid textarea:focus, .zoom-grid input:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 45%, transparent); }
+    .zoom-grid input.zc-name { background: var(--tile-blue); color: var(--blue); }
+    .zoom-hint { margin: 4px 16px 24px; text-align: center; font-size: 13px; color: var(--sub); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bar i, .toast, .editor, .navbar { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="navbar" id="navbar" aria-hidden="true">2027 만다라트</div>
+<div class="window">
+  <header class="window-head">
+    <div>
+      <p class="over">2027</p>
+      <h1>만다라트</h1>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <section class="pledge">
+      <p class="side-label pledge-label"><label for="pledgeInput">2027 한 줄 다짐</label><span id="pledgeCount">0/30</span></p>
+      <textarea id="pledgeInput" maxlength="30" placeholder="2027년의 나에게 한 줄로"></textarea>
+    </section>
+
+    <section class="editor" aria-label="칸 입력">
+      <div class="grab" id="grab" aria-hidden="true"></div>
+      <div class="editor-head">
+        <div class="editor-title"><span class="tag" id="editorTag">경제</span><span id="editorTitle">목표 입력</span></div>
+        <div class="editor-count" id="editorCount"></div>
+        <button class="sheet-close" id="sheetClose" type="button">닫기</button>
+      </div>
+      <textarea id="cellInput" maxlength="80" rows="2" placeholder="칸을 눌러 목표를 적어보세요"></textarea>
+      <p class="hint" id="editorHint"></p>
+      <div class="editor-btns">
+        <button class="btn" id="prevBtn" type="button">← 이전 칸</button>
+        <button class="btn primary grow" id="nextBtn" type="button">다음 칸 →</button>
+      </div>
+    </section>
+
+    <section class="skins">
+      <p class="side-label">코튼 추천 영역 세트</p>
+      <div class="skin-list" id="skinList"></div>
+    </section>
+
+    <section class="areas">
+      <p class="side-label">영역 · 눌러서 이름 바꾸기</p>
+      <nav class="area-list" id="areaList" aria-label="영역 목록"></nav>
+    </section>
+
+    <section class="export">
+      <p class="side-label">배경화면 PNG로 저장</p>
+      <div class="export-btns">
+        <button class="xtile primary" id="exportPhone" type="button" aria-label="폰 배경화면 PNG 다운로드"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="3.5" width="14" height="25" rx="3.5"/><path d="M14 7h4"/></svg><b>폰</b><small>9:19.5</small></button>
+        <button class="xtile" id="exportTablet" type="button" aria-label="패드 배경화면 PNG 다운로드, 3:4"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="4" width="22" height="24" rx="3.5"/><path d="M14 24h4"/></svg><b>패드</b><small>3:4</small></button>
+        <button class="xtile" id="exportDesktop" type="button" aria-label="데스크톱 배경화면 PNG 다운로드, 16:9"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3.5" y="6" width="25" height="16" rx="3"/><path d="M12 27h8M16 22v5"/></svg><b>데스크톱</b><small>16:9</small></button>
+      </div>
+      <p class="save-note">입력한 내용은 이 브라우저에만 자동 저장돼요. 다른 기기에서는 보이지 않으니, 다 채우면 이미지로 내려받아 두세요. 인스타 앱 안에서 열었다면 사파리·크롬으로 열어서 작성하는 걸 추천해요.</p>
+      <div class="reset-row" id="resetRow">
+        <button class="link-btn" id="resetBtn" type="button">전체 지우기</button>
+      </div>
+    </section>
+  </aside>
+
+  <main class="pane">
+    <section class="board-box" aria-label="2027 만다라트 표">
+      <div class="board" id="board"></div>
+    </section>
+  </main>
+
+  <footer class="pane-foot">
+    <span>2027 MANDALART</span>
+    <a href="https://www.instagram.com/cotton.224/" target="_blank" rel="noopener">만든 사람 @cotton.224</a>
+  </footer>
+</div>
+
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="영역 확대 입력" hidden>
+  <div class="zoom-bar">
+    <button class="nav" id="zoomPrev" type="button" aria-label="이전 영역">‹</button>
+    <div class="zoom-title" id="zoomTitle"></div>
+    <button class="nav" id="zoomNext" type="button" aria-label="다음 영역">›</button>
+    <button class="zoom-done" id="zoomClose" type="button">완료</button>
+  </div>
+  <div class="zoom-grid" id="zoomGrid"></div>
+  <p class="zoom-hint">가운데 칸에서 영역 이름도 바꿀 수 있어요</p>
+</div>
+
+<div class="dock"><button class="btn primary" id="dockExport" type="button">폰 배경화면 PNG 저장</button></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // Block layout (3x3 blocks). Center block holds the area names around 2027.
+  var AREAS = [
+    { name: "경제", hint: "예) 비상금 모으기, 고정비 줄이기, 부수입 만들기" },
+    { name: "습관", hint: "예) 아침 7시 기상, 주 3회 운동, 자기 전 폰 내려놓기" },
+    { name: "내면", hint: "예) 일주일에 한 번 회고, 책 12권, 나를 다그치지 않기" },
+    { name: "건강", hint: "예) 건강검진 받기, 수면 7시간, 자세 교정" },
+    null, // center
+    { name: "경험", hint: "예) 혼자 여행 가기, 새로운 취미 하나, 전시 보러 가기" },
+    { name: "실행", hint: "예) 미루던 일 끝내기, 매주 하나씩 공개하기" },
+    { name: "커리어", hint: "예) 포트폴리오 정리, 자격증 하나, 이직 준비" },
+    { name: "관계", hint: "예) 부모님께 주 1회 전화, 친구 생일 챙기기" }
+  ];
+  var AREA_ORDER = [0, 1, 2, 3, 5, 6, 7, 8]; // block indices, reading order
+  // Cotton's recommended sets, in reading order (same order as AREA_ORDER).
+  var SKINS = [
+    { id: "base",    label: "기본",       names: ["경제", "습관", "내면", "건강", "경험", "실행", "커리어", "관계"] },
+    { id: "worker",  label: "직장인",     names: ["커리어", "돈", "성장", "건강", "관계", "마음", "일상", "여가"] },
+    { id: "creator", label: "크리에이터", names: ["콘텐츠", "수익", "브랜드", "성장", "루틴", "건강", "관계", "휴식"] },
+    { id: "student", label: "학생·취준",  names: ["공부", "커리어", "경험", "건강", "돈", "관계", "습관", "마음"] },
+    { id: "balance", label: "균형 라이프", names: ["돈", "몸", "마음", "일", "사람", "배움", "여가", "집"] }
+  ];
+
+  // Shared page: starts blank for every visitor. Nothing personal is baked in;
+  // each visitor's entries live only in their own browser under this key,
+  // kept separate from any other mandalart space on the same origin.
+  var STORAGE_KEY = "mandalart-2027-shared-v1";
+  var state = { pledge: "", cells: {}, areaNames: {} };
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      state.pledge = typeof saved.pledge === "string" ? saved.pledge.slice(0, 30) : "";
+      state.areaNames = saved.areaNames && typeof saved.areaNames === "object" ? saved.areaNames : {};
+      state.cells = saved.cells && typeof saved.cells === "object" ? saved.cells : {};
+    }
+  } catch (e) { /* private mode etc. — run in-memory */ }
+
+  var saveTimer = null;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }, 250);
+  }
+
+  // Editable cells in reading order: {block, pos} pos 0..8 within block, 4 = area label.
+  var editable = [];
+  AREA_ORDER.forEach(function (b) {
+    for (var p = 0; p < 9; p++) if (p !== 4) editable.push({ block: b, pos: p });
+  });
+  var AREA_MAX = 8;
+  function getName(b) {
+    var n = state.areaNames && state.areaNames[b];
+    return (typeof n === "string" && n.trim()) ? n.trim().slice(0, AREA_MAX) : AREAS[b].name;
+  }
+  function getHint(b) {
+    return (state.areaNames && state.areaNames[b] && state.areaNames[b].trim())
+      ? "예) 이 영역에서 올해 이루고 싶은 것을 적어보세요"
+      : AREAS[b].hint;
+  }
+  function keyOf(block, pos) { return block + "-" + pos; }
+  function cellText(block, pos) { return state.cells[keyOf(block, pos)] || ""; }
+
+  var boardEl = document.getElementById("board");
+  var cellEls = {}; // key -> button
+  var areaEls = {}; // area block -> [buttons showing its name]
+
+  // Board as 3x3 blocks of tiles, like the personal version.
+  for (var block = 0; block < 9; block++) {
+    var blockEl = document.createElement("div");
+    blockEl.className = "block";
+    for (var pos = 0; pos < 9; pos++) {
+      var el;
+      if (block === 4 && pos === 4) {
+        el = document.createElement("div");
+        el.className = "cell center";
+        el.innerHTML = "<span>2027</span>";
+      } else if (block === 4 || pos === 4) {
+        var ab = block === 4 ? pos : block;
+        el = document.createElement("button");
+        el.type = "button";
+        el.className = "cell area";
+        el.innerHTML = "<span></span>";
+        (areaEls[ab] = areaEls[ab] || []).push(el);
+        (function (bb) {
+          el.addEventListener("click", function () { if (isMobile()) openZoom(bb); else selectArea(bb, true); });
+        })(ab);
+      } else {
+        el = document.createElement("button");
+        el.type = "button";
+        el.className = "cell editable";
+        el.dataset.block = block;
+        el.dataset.pos = pos;
+        el.setAttribute("aria-label", getName(block) + " 영역 칸");
+        cellEls[keyOf(block, pos)] = el;
+        (function (b, p) {
+          el.addEventListener("click", function () { select(b, p, true); });
+        })(block, pos);
+      }
+      blockEl.appendChild(el);
+    }
+    boardEl.appendChild(blockEl);
+  }
+
+  var pledgeInput = document.getElementById("pledgeInput");
+  var cellInput = document.getElementById("cellInput");
+  var editorTag = document.getElementById("editorTag");
+  var editorTitle = document.getElementById("editorTitle");
+  var editorCount = document.getElementById("editorCount");
+  var editorHint = document.getElementById("editorHint");
+  var prevBtn = document.getElementById("prevBtn");
+  var nextBtn = document.getElementById("nextBtn");
+
+  var selectedIdx = 0;
+  var editingArea = null; // block index while renaming an area, else null
+
+  function renderCell(block, pos) {
+    var el = cellEls[keyOf(block, pos)];
+    var text = cellText(block, pos).trim();
+    el.classList.toggle("filled", !!text);
+    el.innerHTML = text ? "<span></span>" : "<span class='plus'>+</span>";
+    if (text) el.firstChild.textContent = text;
+    el.setAttribute("aria-label", getName(block) + " 영역: " + (text || "빈 칸"));
+  }
+
+  function areaFilled(block) {
+    var n = 0;
+    for (var p = 0; p < 9; p++) if (p !== 4 && cellText(block, p).trim()) n++;
+    return n;
+  }
+
+  // Sidebar area list (Finder Favorites style)
+  var areaListEl = document.getElementById("areaList");
+  var areaItemEls = {};
+  AREA_ORDER.forEach(function (b) {
+    var item = document.createElement("button");
+    item.type = "button";
+    item.className = "area-item";
+    item.innerHTML = "<span></span>";
+    item.addEventListener("click", function () {
+      // jump to first empty cell of the area, else its first cell
+      if (isMobile()) { openZoom(b); return; }
+      var target = firstTargetIn(b);
+      selectIdx(target, true);
+    });
+    areaListEl.appendChild(item);
+    areaItemEls[b] = item;
+  });
+
+  function renderProgress() {
+    var total = 0;
+    AREA_ORDER.forEach(function (b) {
+      var n = areaFilled(b);
+      total += n;
+      areaItemEls[b].classList.toggle("done", n === 8);
+    });
+
+    return total;
+  }
+
+  function isMobile() { return window.innerWidth <= 920; }
+  function openSheet() { document.body.classList.add("sheet-open"); }
+  function closeSheet() { document.body.classList.remove("sheet-open"); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+  function clearSelected() {
+    Object.keys(cellEls).forEach(function (k) { cellEls[k].classList.remove("selected"); });
+    Object.keys(areaEls).forEach(function (k) { areaEls[k].forEach(function (e) { e.classList.remove("selected"); }); });
+  }
+  function renderAreaNames() {
+    Object.keys(areaEls).forEach(function (b) {
+      areaEls[b].forEach(function (e) {
+        e.firstChild.textContent = getName(+b);
+        e.setAttribute("aria-label", getName(+b) + " 영역 이름 바꾸기");
+      });
+    });
+    AREA_ORDER.forEach(function (b) { areaItemEls[b].firstChild.textContent = getName(b); });
+    renderSkins();
+    if (editingArea === null) {
+      var c = editable[selectedIdx];
+      editorTag.textContent = getName(c.block);
+      editorHint.textContent = getHint(c.block);
+      cellInput.placeholder = getName(c.block) + " 목표를 적어보세요";
+      var w = editable.filter(function (e) { return e.block === c.block; }).findIndex(function (e) { return e.pos === c.pos; }) + 1;
+      editorCount.textContent = getName(c.block) + " " + w + "번째 · 전체 " + (selectedIdx + 1) + "번째";
+    }
+    editable.forEach(function (e) { cellEls[keyOf(e.block, e.pos)].setAttribute("aria-label", getName(e.block) + " 영역: " + (cellText(e.block, e.pos).trim() || "빈 칸")); });
+  }
+  var skinEls = [];
+  function buildSkins() {
+    var box = document.getElementById("skinList");
+    SKINS.forEach(function (sk, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "skin-btn"; b.textContent = sk.label;
+      b.title = sk.names.join(" · ");
+      b.addEventListener("click", function () { applySkin(i); });
+      box.appendChild(b); skinEls.push(b);
+    });
+  }
+  function applySkin(i) {
+    var sk = SKINS[i];
+    state.areaNames = {};
+    AREA_ORDER.forEach(function (b, k) { if (sk.names[k] !== AREAS[b].name) state.areaNames[b] = sk.names[k]; });
+    if (editingArea !== null) cellInput.value = state.areaNames[editingArea] || "";
+    renderAreaNames();
+    save();
+    toast("영역을 「" + sk.label + "」 세트로 바꿨어요. 적어 둔 내용은 그대로예요.");
+  }
+  function renderSkins() {
+    SKINS.forEach(function (sk, i) {
+      var on = AREA_ORDER.every(function (b, k) { return getName(b) === sk.names[k]; });
+      skinEls[i].classList.toggle("active", on);
+    });
+  }
+  function firstTargetIn(b) {
+    for (var i = 0; i < editable.length; i++) {
+      if (editable[i].block === b && !cellText(b, editable[i].pos).trim()) return i;
+    }
+    return editable.findIndex(function (e) { return e.block === b; });
+  }
+  function selectArea(b, focus) {
+    if (focus && isMobile()) openSheet();
+    editingArea = b;
+    clearSelected();
+    areaEls[b].forEach(function (e) { e.classList.add("selected"); });
+    AREA_ORDER.forEach(function (x) { areaItemEls[x].classList.toggle("active", x === b); });
+    editorTag.textContent = "영역";
+    editorTitle.textContent = "이름 바꾸기";
+    editorCount.textContent = "최대 " + AREA_MAX + "글자";
+    editorHint.textContent = "예) 돈, 몸, 마음, 일, 사람 · 비우면 기본 이름 「" + AREAS[b].name + "」으로 돌아가요";
+    cellInput.maxLength = AREA_MAX;
+    cellInput.rows = 1;
+    cellInput.value = (state.areaNames[b] || "");
+    cellInput.placeholder = AREAS[b].name;
+    prevBtn.style.display = "none";
+    nextBtn.textContent = "이 영역 칸 적으러 가기 →";
+    nextBtn.disabled = false;
+    if (isMobile() && document.body.classList.contains("sheet-open")) {
+      areaEls[b][0].scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    if (focus) cellInput.focus({ preventScroll: true });
+  }
+  function selectIdx(idx, focus) {
+    selectedIdx = Math.max(0, Math.min(editable.length - 1, idx));
+    if (editingArea !== null) {
+      editingArea = null;
+      editorTitle.textContent = "목표 입력";
+      cellInput.maxLength = 80;
+      cellInput.rows = 2;
+      prevBtn.style.display = "";
+    }
+    var cur = editable[selectedIdx];
+    clearSelected();
+    cellEls[keyOf(cur.block, cur.pos)].classList.add("selected");
+    AREA_ORDER.forEach(function (b) {
+      areaItemEls[b].classList.toggle("active", b === cur.block);
+    });
+    editorTag.textContent = getName(cur.block);
+    var within = editable.filter(function (e) { return e.block === cur.block; })
+      .findIndex(function (e) { return e.pos === cur.pos; }) + 1;
+    editorCount.textContent = getName(cur.block) + " " + within + "번째 · 전체 " + (selectedIdx + 1) + "번째";
+    editorHint.textContent = getHint(cur.block);
+    cellInput.value = cellText(cur.block, cur.pos);
+    cellInput.placeholder = getName(cur.block) + " 목표를 적어보세요";
+    prevBtn.disabled = selectedIdx === 0;
+    nextBtn.textContent = selectedIdx === editable.length - 1 ? "마지막 칸이에요" : "다음 칸 →";
+    nextBtn.disabled = selectedIdx === editable.length - 1;
+    if (isMobile() && document.body.classList.contains("sheet-open")) {
+      cellEls[keyOf(cur.block, cur.pos)].scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    if (focus) cellInput.focus({ preventScroll: true });
+  }
+  function select(block, pos, focus) {
+    if (focus && isMobile()) openSheet();
+    selectIdx(editable.findIndex(function (e) { return e.block === block && e.pos === pos; }), focus);
+    // Bring the writing panel into view only when it is off-screen
+    // (stacked layout, or the page is scrolled past it on desktop).
+    if (focus && !isMobile()) {
+      var rect = document.querySelector(".editor").getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) {
+        document.querySelector(".editor").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+  }
+
+  cellInput.addEventListener("input", function () {
+    if (editingArea !== null) {
+      var v = cellInput.value.replace(/\s+/g, " ").slice(0, AREA_MAX);
+      if (v.trim()) state.areaNames[editingArea] = v; else delete state.areaNames[editingArea];
+      renderAreaNames();
+      save();
+      return;
+    }
+    var cur = editable[selectedIdx];
+    state.cells[keyOf(cur.block, cur.pos)] = cellInput.value;
+    renderCell(cur.block, cur.pos);
+    renderProgress();
+    save();
+  });
+
+  // Korean IME: while a syllable is still composing (e.g. the "고" in "회고"),
+  // Enter only confirms that syllable. Advancing to the next cell on that same
+  // Enter would let the composition commit into the next cell's input, leaking
+  // the last syllable there. So ignore Enter until composition has ended;
+  // a second Enter then moves to the next cell.
+  var composing = false;
+  cellInput.addEventListener("compositionstart", function () { composing = true; });
+  cellInput.addEventListener("compositionend", function () { composing = false; });
+  cellInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      if (composing || e.isComposing || e.keyCode === 229) return;
+      e.preventDefault();
+      if (editingArea !== null) { selectIdx(firstTargetIn(editingArea), true); return; }
+      if (selectedIdx < editable.length - 1) selectIdx(selectedIdx + 1, true);
+    }
+  });
+  document.getElementById("sheetClose").addEventListener("click", closeSheet);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+  document.addEventListener("click", function (e) {
+    if (!document.body.classList.contains("sheet-open")) return;
+    if (e.target.closest(".editor") || e.target.closest(".cell.editable") || e.target.closest(".cell.area") || e.target.closest(".area-item") || e.target.closest(".dock")) return;
+    closeSheet();
+  });
+  if (window.visualViewport) {
+    var vv = window.visualViewport;
+    var syncKb = function () {
+      var off = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      document.documentElement.style.setProperty("--kb", off + "px");
+    };
+    vv.addEventListener("resize", syncKb);
+    vv.addEventListener("scroll", syncKb);
+  }
+  prevBtn.addEventListener("click", function () { selectIdx(selectedIdx - 1, true); });
+  nextBtn.addEventListener("click", function () {
+    if (editingArea !== null) selectIdx(firstTargetIn(editingArea), true);
+    else selectIdx(selectedIdx + 1, true);
+  });
+
+  var pledgeCount = document.getElementById("pledgeCount");
+  function showPledgeCount() { pledgeCount.textContent = pledgeInput.value.length + "/30"; }
+  pledgeInput.value = state.pledge;
+  showPledgeCount();
+  pledgeInput.addEventListener("input", function () {
+    state.pledge = pledgeInput.value;
+    showPledgeCount();
+    save();
+  });
+
+  buildSkins();
+  renderAreaNames();
+  editable.forEach(function (e) { renderCell(e.block, e.pos); });
+  renderProgress();
+  // Start on the first empty cell so returning visitors continue where they left off.
+  var firstEmpty = editable.findIndex(function (e) { return !cellText(e.block, e.pos).trim(); });
+  selectIdx(firstEmpty === -1 ? 0 : firstEmpty, false);
+
+  // ---- reset (two-step, in-page) ----
+  var resetRow = document.getElementById("resetRow");
+  function bindReset() {
+    document.getElementById("resetBtn").addEventListener("click", function () {
+      resetRow.innerHTML =
+        '<span class="confirm-text">적은 내용을 모두 지울까요?</span>' +
+        '<button class="link-btn danger" id="resetYes" type="button">네, 지울게요</button>' +
+        '<button class="link-btn" id="resetNo" type="button">취소</button>';
+      document.getElementById("resetNo").addEventListener("click", restoreReset);
+      document.getElementById("resetYes").addEventListener("click", function () {
+        state = { pledge: "", cells: {}, areaNames: {} };
+        renderAreaNames();
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        pledgeInput.value = ""; showPledgeCount();
+        editable.forEach(function (e) { renderCell(e.block, e.pos); });
+        renderProgress();
+        selectIdx(0, false);
+        restoreReset();
+        toast("모두 지웠어요. 처음부터 다시 채워보세요.");
+      });
+    });
+  }
+  function restoreReset() {
+    resetRow.innerHTML = '<button class="link-btn" id="resetBtn" type="button">전체 지우기</button>';
+    bindReset();
+  }
+  bindReset();
+
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 3200);
+  }
+
+  // ================= PNG export (canvas) =================
+  // Personal-version basis: tile board, Apple blue, ink/dim type hierarchy,
+  // Finder window kept as a quiet backdrop (traffic lights, sidebar tint).
+  var FONT = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif';
+  var INK = "#1d1d1f";
+  var DIM = "#6e6e73";
+  var BLUE = "#0071e3";
+  var TILE = "#f5f5f7";
+  var TILE_BLUE = "#e3eefc";
+  var SIDEBAR = "#f2f2f4";
+
+  function rr(ctx, x, y, w, h, r) {
+    var radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  function wrapLines(ctx, text, maxWidth) {
+    var lines = [];
+    text.split("\n").forEach(function (para) {
+      var words = para.split(/\s+/).filter(Boolean);
+      if (!words.length) return;
+      var line = "";
+      words.forEach(function (word) {
+        var trial = line ? line + " " + word : word;
+        if (ctx.measureText(trial).width <= maxWidth || !line) {
+          // single word longer than the cell: break by character
+          if (ctx.measureText(trial).width > maxWidth && !line) {
+            var chunk = "";
+            for (var i = 0; i < word.length; i++) {
+              if (ctx.measureText(chunk + word[i]).width > maxWidth && chunk) {
+                lines.push(chunk); chunk = word[i];
+              } else chunk += word[i];
+            }
+            line = chunk;
+          } else line = trial;
+        } else {
+          lines.push(line); line = word;
+          if (ctx.measureText(line).width > maxWidth) {
+            var chunk2 = "";
+            for (var j = 0; j < word.length; j++) {
+              if (ctx.measureText(chunk2 + word[j]).width > maxWidth && chunk2) {
+                lines.push(chunk2); chunk2 = word[j];
+              } else chunk2 += word[j];
+            }
+            line = chunk2;
+          }
+        }
+      });
+      if (line) lines.push(line);
+    });
+    return lines;
+  }
+
+  // Apple-style tracking: tight (-0.02em) for headlines and tile text.
+  function setTracking(ctx, em, size) {
+    try { ctx.letterSpacing = (em * size) + "px"; } catch (e) {}
+  }
+
+  // Centered text fitted into a tile, shrinking until it fits.
+  function fitText(ctx, text, cx, cy, boxW, boxH, baseSize, weight, color) {
+    if (!text) return;
+    var size = baseSize, lines = [];
+    while (size > 8) {
+      ctx.font = weight + " " + size + "px " + FONT;
+      setTracking(ctx, -0.02, size);
+      lines = wrapLines(ctx, text, boxW);
+      if (lines.length * size * 1.28 <= boxH) break;
+      size -= Math.max(1, baseSize * 0.06);
+    }
+    ctx.font = weight + " " + size + "px " + FONT;
+    setTracking(ctx, -0.02, size);
+    ctx.fillStyle = color;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    var lh = size * 1.28;
+    var y = cy - (lines.length - 1) * lh / 2;
+    lines.forEach(function (line) { ctx.fillText(line, cx, y); y += lh; });
+    setTracking(ctx, 0, size);
+  }
+
+  // Left-aligned pledge headline whose size adapts to its length:
+  // short pledges set huge, long ones step down until they fit the box.
+  // Returns the height it occupies.
+  function drawHeadline(ctx, text, x, yTop, maxW, maxH, maxSize, minSize, maxLines, color) {
+    var size = maxSize, lines = [];
+    while (size > minSize) {
+      ctx.font = "400 " + size + "px " + FONT;
+      setTracking(ctx, -0.022, size);
+      lines = wrapLines(ctx, text, maxW);
+      if (lines.length <= maxLines && lines.length * size * 1.26 <= maxH) break;
+      size -= 2;
+    }
+    ctx.font = "400 " + size + "px " + FONT;
+    setTracking(ctx, -0.022, size);
+    ctx.fillStyle = color;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    var lh = size * 1.26;
+    lines.forEach(function (line, i) { ctx.fillText(line, x, yTop + i * lh); });
+    setTracking(ctx, 0, size);
+    return lines.length * lh;
+  }
+
+  // The 9x9 sheet as Finder-grid tiles, same as the personal version:
+  // small gaps inside each 3x3 block, wider gaps between blocks.
+  function drawBoard(ctx, x, y, size) {
+    var gap = size * 0.009;
+    var blockGap = size * 0.026;
+    var tile = (size - gap * 6 - blockGap * 2) / 9;
+    var radius = tile * 0.22;
+    function tilePos(i) { return i * tile + Math.floor(i / 3) * blockGap + (i % 3) * gap; }
+
+    for (var r = 0; r < 9; r++) {
+      for (var c = 0; c < 9; c++) {
+        var block = Math.floor(r / 3) * 3 + Math.floor(c / 3);
+        var pos = (r % 3) * 3 + (c % 3);
+        var tx = x + tilePos(c), ty = y + tilePos(r);
+        var cx = tx + tile / 2, cy = ty + tile / 2;
+        var isCenter = block === 4 && pos === 4;
+        var isArea = !isCenter && (block === 4 || pos === 4);
+
+        rr(ctx, tx, ty, tile, tile, radius);
+        ctx.fillStyle = isCenter ? INK : isArea ? TILE_BLUE : TILE;
+        ctx.fill();
+
+        var label = isCenter ? "2027" : isArea ? getName(block === 4 ? pos : block) : cellText(block, pos).trim();
+        if (label) {
+          fitText(ctx, label, cx, cy, tile * 0.86, tile * 0.88,
+            tile * (isCenter ? 0.34 : isArea ? 0.30 : 0.21),
+            "400",
+            isCenter ? "#ffffff" : isArea ? BLUE : INK);
+        }
+      }
+    }
+  }
+
+  function drawTraffic(ctx, x, y, d) {
+    ["#ff5f57", "#febc2e", "#28c840"].forEach(function (color, i) {
+      ctx.beginPath();
+      ctx.arc(x + d / 2 + i * (d + d * 0.7), y + d / 2, d / 2, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(0, 0, 0, .10)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+  }
+
+  function makeCanvas(w, h) {
+    var canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#f2f2f4";
+    ctx.fillRect(0, 0, w, h);
+    return { canvas: canvas, ctx: ctx };
+  }
+
+  function drawWindow(ctx, x, y, w, h, radius) {
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, .28)";
+    ctx.shadowBlur = 70;
+    ctx.shadowOffsetY = 28;
+    rr(ctx, x, y, w, h, radius);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.restore();
+    rr(ctx, x, y, w, h, radius);
+    ctx.strokeStyle = "rgba(0, 0, 0, .10)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function pledgeText() {
+    var pledge = state.pledge.trim();
+    return pledge
+      ? { text: pledge, color: INK }
+      : { text: "", color: INK };
+  }
+
+  function filledTotal() {
+    var n = 0;
+    AREA_ORDER.forEach(function (b) { n += areaFilled(b); });
+    return n;
+  }
+
+  // Phone wallpaper: pledge headline on top, board center-to-slightly-below,
+  // top of the screen left empty for the lock-screen clock.
+  function exportPhone(o) {
+    o = o || {};
+    var RW = o.W || 1170, RH = o.H || 2532;
+    var W = o.LW || 1170, k = RW / W, H = RH / k;   // lay out in W x H, scale up to RW x RH
+    var made = makeCanvas(RW, RH), ctx = made.ctx;
+    ctx.scale(k, k);
+    var cardX = 48, cardW = W - cardX * 2;
+    var pad = 56, x = cardX + pad, w = cardW - pad * 2;
+    var pledge = pledgeText();
+    var HS = o.hs || 63; // pledge size: 63px of 1170 = 21pt on a 3x phone
+
+    // Measure the headline first so the window height fits it exactly.
+    var probe = document.createElement("canvas").getContext("2d");
+    var headH = drawHeadline(probe, pledge.text, 0, 0, w, 340, HS, 44, 4, pledge.color);
+
+    var topPad = 56, trafficD = 0, eyebrowGap = 0, eyebrowSize = 32;
+    var headGap = 26, boardGap = 60, footGap = 0, footSize = 0, bottomPad = 56;
+    var cardH = topPad + trafficD + eyebrowGap + eyebrowSize + headGap + headH +
+      boardGap + w + footGap + footSize + bottomPad;
+    var minTop = o.minTop != null ? o.minTop : 580, shift = o.shift != null ? o.shift : 120, botSafe = o.bottom != null ? o.bottom : 300;
+    var cardY = Math.max(minTop, Math.round((H - cardH) / 2) + shift);
+    if (cardY + cardH > H - botSafe) cardY = H - botSafe - cardH;
+
+    drawWindow(ctx, cardX, cardY, cardW, cardH, 44);
+    var y = cardY + topPad;
+    y += trafficD + eyebrowGap;
+    ctx.font = "400 " + eyebrowSize + "px " + FONT;
+    setTracking(ctx, -0.01, eyebrowSize);
+    ctx.fillStyle = DIM;
+    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillText("2027 만다라트", x, y);
+    setTracking(ctx, 0, eyebrowSize);
+    y += eyebrowSize + headGap;
+    y += drawHeadline(ctx, pledge.text, x, y, w, 340, HS, 44, 4, pledge.color);
+    y += boardGap;
+    drawBoard(ctx, x, y, w);
+    download(made.canvas, o.file || "2027-mandalart-phone.png");
+  }
+
+  // Desktop wallpaper (16:9): 2027 + pledge as big type on the left over a
+  // quiet sidebar tint, the tile board on the right.
+  function exportDesktop() {
+    var W = 2560, H = 1440;
+    var made = makeCanvas(W, H), ctx = made.ctx;
+    var margin = 64, winW = W - margin * 2, winH = H - margin * 2;
+    drawWindow(ctx, margin, margin, winW, winH, 36);
+
+    var sidebarW = 940;
+    ctx.save();
+    rr(ctx, margin, margin, winW, winH, 36);
+    ctx.clip();
+    ctx.fillStyle = SIDEBAR;
+    ctx.fillRect(margin, margin, sidebarW, winH);
+    ctx.restore();
+
+    var x = margin + 80, colW = sidebarW - 160;
+    var pledge = pledgeText();
+
+    var probe = document.createElement("canvas").getContext("2d");
+    var headH = drawHeadline(probe, pledge.text, 0, 0, colW, 440, 88, 46, 5, pledge.color);
+
+    var eyebrowSize = 34;
+    var blockH = eyebrowSize + 30 + headH;
+    var y = Math.round((H - blockH) / 2);
+
+    ctx.font = "400 " + eyebrowSize + "px " + FONT;
+    setTracking(ctx, -0.01, eyebrowSize);
+    ctx.fillStyle = DIM;
+    ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillText("2027 만다라트", x, y);
+    setTracking(ctx, 0, eyebrowSize);
+    y += eyebrowSize + 30;
+    y += drawHeadline(ctx, pledge.text, x, y, colW, 440, 88, 46, 5, pledge.color);
+
+    var boardSize = 1120;
+    var mainX = margin + sidebarW, mainW = W - margin - mainX;
+    drawBoard(ctx, mainX + (mainW - boardSize) / 2, (H - boardSize) / 2, boardSize);
+    download(made.canvas, "2027-mandalart-desktop.png");
+  }
+
+  var UA = navigator.userAgent || "";
+  var IS_IOS = /iP(hone|ad|od)/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var IN_APP = /Instagram|Barcelona|FBAN|FBAV|KAKAOTALK|NAVER\(inapp|Line\//i.test(UA);
+
+  function showSaveSheet(href, inApp) {
+    var old = document.getElementById("saveSheet"); if (old) old.remove();
+    var box = document.createElement("div");
+    box.id = "saveSheet"; box.className = "save-sheet";
+    var msg = inApp
+      ? "이 화면에서는 바로 저장이 안 될 수 있어요. 이미지를 길게 눌러 저장하거나, 사파리·크롬으로 열어서 저장하는 걸 추천해요."
+      : "이미지를 길게 눌러 「사진에 저장」을 선택해 주세요.";
+    box.innerHTML = '<div class="save-card"><p class="save-msg"></p><img alt="만다라트 배경화면"><button class="btn primary" type="button">닫기</button></div>';
+    box.querySelector(".save-msg").textContent = msg;
+    box.querySelector("img").src = href;
+    box.querySelector("button").addEventListener("click", function () { box.remove(); });
+    document.body.appendChild(box);
+  }
+
+  function download(canvas, filename) {
+    var done = function () { toast("배경화면 이미지를 내려받았어요."); };
+    canvas.toBlob(function (blob) {
+      if (!blob) { showSaveSheet(canvas.toDataURL("image/png"), IN_APP); return; }
+      var file = null;
+      try { file = new File([blob], filename, { type: "image/png" }); } catch (e) {}
+      // iOS: the share sheet has "이미지 저장"; fall back to a long-press image.
+      if (IN_APP) { showSaveSheet(canvas.toDataURL("image/png"), true); return; }
+      if (IS_IOS && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file] }).catch(function (err) {
+          if (!err || err.name !== "AbortError") showSaveSheet(canvas.toDataURL("image/png"), IN_APP);
+        });
+        return;
+      }
+      if (IN_APP || IS_IOS) { showSaveSheet(canvas.toDataURL("image/png"), IN_APP); return; }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      done();
+    }, "image/png");
+  }
+
+  function withFonts(fn) {
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fn);
+    else fn();
+  }
+  document.getElementById("exportPhone").addEventListener("click", function () { withFonts(exportPhone); });
+  document.getElementById("dockExport").addEventListener("click", function () { withFonts(exportPhone); });
+  document.getElementById("exportTablet").addEventListener("click", function () {
+    withFonts(function () { exportPhone({ W: 1668, H: 2388, LW: 1300, hs: 70, minTop: 40, shift: 0, bottom: 40, file: "2027-mandalart-tablet.png" }); });
+  });
+  document.getElementById("exportDesktop").addEventListener("click", function () { withFonts(exportDesktop); });
+
+
+  /* v5: 3x3 zoom editor for phones */
+  var zoomEl = document.getElementById("zoom"), zoomGrid = document.getElementById("zoomGrid"), zoomTitle = document.getElementById("zoomTitle");
+  var zoomBlock = null;
+  function openZoom(b) {
+    closeSheet();
+    zoomBlock = b;
+    zoomTitle.textContent = getName(b);
+    zoomGrid.innerHTML = "";
+    var firstEmptyEl = null, n = 0;
+    for (var p = 0; p < 9; p++) {
+      if (p === 4) {
+        var inp = document.createElement("input");
+        inp.type = "text"; inp.className = "zc-name"; inp.maxLength = AREA_MAX;
+        inp.value = state.areaNames[b] || ""; inp.placeholder = AREAS[b].name;
+        inp.setAttribute("aria-label", "영역 이름");
+        inp.addEventListener("input", function (e) {
+          var v = e.target.value.replace(/\s+/g, " ").slice(0, AREA_MAX);
+          if (v.trim()) state.areaNames[b] = v; else delete state.areaNames[b];
+          renderAreaNames(); zoomTitle.textContent = getName(b); save();
+          var k = 0;
+          zoomGrid.querySelectorAll("textarea").forEach(function (t) { k++; t.setAttribute("aria-label", getName(b) + " " + k + "번째 칸"); });
+        });
+        zoomGrid.appendChild(inp);
+      } else {
+        n++;
+        var ta = document.createElement("textarea");
+        ta.maxLength = 80; ta.value = cellText(b, p); ta.placeholder = "+";
+        ta.setAttribute("aria-label", getName(b) + " " + n + "번째 칸");
+        (function (pp) {
+          ta.addEventListener("input", function (e) {
+            state.cells[keyOf(b, pp)] = e.target.value;
+            renderCell(b, pp); renderProgress(); save();
+          });
+        })(p);
+        if (!firstEmptyEl && !ta.value.trim()) firstEmptyEl = ta;
+        zoomGrid.appendChild(ta);
+      }
+    }
+    AREA_ORDER.forEach(function (x) { areaItemEls[x].classList.toggle("active", x === b); });
+    zoomEl.hidden = false;
+    document.body.classList.add("zoom-open");
+    zoomEl.scrollTop = 0;
+    // no autofocus: the keyboard would hide the lower rows; tap a cell to write
+  }
+  function closeZoom() {
+    if (zoomEl.hidden) return;
+    zoomEl.hidden = true;
+    document.body.classList.remove("zoom-open");
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    renderAreaNames();
+  }
+  function stepZoom(d) {
+    var i = AREA_ORDER.indexOf(zoomBlock);
+    openZoom(AREA_ORDER[(i + d + AREA_ORDER.length) % AREA_ORDER.length]);
+  }
+  document.getElementById("zoomClose").addEventListener("click", closeZoom);
+  document.getElementById("zoomPrev").addEventListener("click", function () { stepZoom(-1); });
+  document.getElementById("zoomNext").addEventListener("click", function () { stepZoom(1); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeZoom(); });
+  window.addEventListener("resize", function () { if (!isMobile()) closeZoom(); });
+
+  /* v4: large-title nav bar + sheet drag-to-close */
+  (function () {
+    var h1 = document.querySelector("h1");
+    if (window.IntersectionObserver && h1) {
+      new IntersectionObserver(function (en) { document.body.classList.toggle("nav-on", !en[0].isIntersecting && en[0].boundingClientRect.top < 0); }, { rootMargin: "-48px 0px 0px 0px" }).observe(h1);
+    }
+    var ed = document.querySelector(".editor"), y0 = null, dy = 0;
+    function start(e) { if (!isMobile()) return; y0 = e.touches[0].clientY; dy = 0; document.body.classList.add("sheet-drag"); }
+    function move(e) { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); document.body.style.setProperty("--drag", dy + "px"); }
+    function finish(close) { if (y0 === null) return; y0 = null; document.body.classList.remove("sheet-drag"); document.body.style.removeProperty("--drag"); if (close && dy > 80) closeSheet(); dy = 0; }
+    function end() { finish(true); }
+    function cancel() { finish(false); } // gesture cancelled: snap back, never close
+    [document.getElementById("grab"), ed.querySelector(".editor-head")].forEach(function (el) {
+      el.addEventListener("touchstart", start, { passive: true });
+      el.addEventListener("touchmove", move, { passive: true });
+      el.addEventListener("touchend", end);
+      el.addEventListener("touchcancel", cancel);
+    });
+  })();
+})();
+</script>
+</body>
+</html>
