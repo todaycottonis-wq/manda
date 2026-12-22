@@ -154,7 +154,7 @@
 
   /* export: control-center style tiles */
   .export { margin-top: 0; }
-  .export-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .export-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .xtile {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
     min-height: 104px; padding: 14px 6px; border: 0; border-radius: 18px;
@@ -348,6 +348,7 @@
         <button class="xtile primary" id="exportPhone" type="button" aria-label="폰 배경화면 PNG 다운로드"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="3.5" width="14" height="25" rx="3.5"/><path d="M14 7h4"/></svg><b>폰</b><small>9:19.5</small></button>
         <button class="xtile" id="exportTablet" type="button" aria-label="패드 배경화면 PNG 다운로드, 3:4"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="4" width="22" height="24" rx="3.5"/><path d="M14 24h4"/></svg><b>패드</b><small>3:4</small></button>
         <button class="xtile" id="exportDesktop" type="button" aria-label="데스크톱 배경화면 PNG 다운로드, 16:9"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3.5" y="6" width="25" height="16" rx="3"/><path d="M12 27h8M16 22v5"/></svg><b>데스크톱</b><small>16:9</small></button>
+        <button class="xtile" id="exportMac" type="button" aria-label="노트북 배경화면 PNG 다운로드, 13·14인치, 16:10"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="7" width="22" height="15" rx="2.5"/><path d="M3 25.5h26"/></svg><b>노트북</b><small>13·14인치 16:10</small></button>
       </div>
       <p class="save-note">입력한 내용은 이 브라우저에만 자동 저장돼요. 다른 기기에서는 보이지 않으니, 다 채우면 이미지로 내려받아 두세요. 인스타 앱 안에서 열었다면 사파리·크롬으로 열어서 작성하는 걸 추천해요.</p>
       <div class="reset-row" id="resetRow">
@@ -909,8 +910,8 @@
 
         var label = isCenter ? "2027" : isArea ? getName(block === 4 ? pos : block) : cellText(block, pos).trim();
         if (label) {
-          fitText(ctx, label, cx, cy, tile * 0.86, tile * 0.88,
-            tile * (isCenter ? 0.34 : isArea ? 0.30 : 0.21),
+          fitText(ctx, label, cx, cy, tile * 0.80, tile * 0.80,
+            tile * (isCenter ? 0.24 : isArea ? 0.20 : 0.145),
             "400",
             isCenter ? "#ffffff" : isArea ? BLUE : INK);
         }
@@ -1010,13 +1011,14 @@
 
   // Desktop wallpaper (16:9): 2027 + pledge as big type on the left over a
   // quiet sidebar tint, the tile board on the right.
-  function exportDesktop() {
-    var W = 2560, H = 1440;
+  function exportDesktop(o) {
+    o = o || {};
+    var W = o.W || 2560, H = o.H || 1440;
     var made = makeCanvas(W, H), ctx = made.ctx;
-    var margin = 64, winW = W - margin * 2, winH = H - margin * 2;
+    var margin = o.margin || 64, winW = W - margin * 2, winH = H - margin * 2;
     drawWindow(ctx, margin, margin, winW, winH, 36);
 
-    var sidebarW = 940;
+    var sidebarW = o.sidebarW || 940;
     ctx.save();
     rr(ctx, margin, margin, winW, winH, 36);
     ctx.clip();
@@ -1028,9 +1030,10 @@
     var pledge = pledgeText();
 
     var probe = document.createElement("canvas").getContext("2d");
-    var headH = drawHeadline(probe, pledge.text, 0, 0, colW, 440, 88, 46, 5, pledge.color);
+    var HMAX = o.hmax || 88, HMIN = o.hmin || 46;
+    var headH = drawHeadline(probe, pledge.text, 0, 0, colW, 440, HMAX, HMIN, 5, pledge.color);
 
-    var eyebrowSize = 34;
+    var eyebrowSize = o.eyebrow || 34;
     var blockH = eyebrowSize + 30 + headH;
     var y = Math.round((H - blockH) / 2);
 
@@ -1041,12 +1044,12 @@
     ctx.fillText("2027 만다라트", x, y);
     setTracking(ctx, 0, eyebrowSize);
     y += eyebrowSize + 30;
-    y += drawHeadline(ctx, pledge.text, x, y, colW, 440, 88, 46, 5, pledge.color);
+    y += drawHeadline(ctx, pledge.text, x, y, colW, 440, HMAX, HMIN, 5, pledge.color);
 
-    var boardSize = 1120;
+    var boardSize = o.board || 1120;
     var mainX = margin + sidebarW, mainW = W - margin - mainX;
     drawBoard(ctx, mainX + (mainW - boardSize) / 2, (H - boardSize) / 2, boardSize);
-    download(made.canvas, "2027-mandalart-desktop.png");
+    download(made.canvas, o.file || "2027-mandalart-desktop.png");
   }
 
   var UA = navigator.userAgent || "";
@@ -1100,7 +1103,10 @@
   document.getElementById("exportTablet").addEventListener("click", function () {
     withFonts(function () { exportPhone({ W: 1668, H: 2388, LW: 1300, hs: 70, minTop: 40, shift: 0, bottom: 40, file: "2027-mandalart-tablet.png" }); });
   });
-  document.getElementById("exportDesktop").addEventListener("click", function () { withFonts(exportDesktop); });
+  document.getElementById("exportDesktop").addEventListener("click", function () { withFonts(function () { exportDesktop(); }); });
+  document.getElementById("exportMac").addEventListener("click", function () {
+    withFonts(function () { exportDesktop({ W: 3024, H: 1964, margin: 80, sidebarW: 1160, hmax: 104, hmin: 54, eyebrow: 40, board: 1540, file: "2027-mandalart-laptop.png" }); });
+  });
 
 
   /* v5: 3x3 zoom editor for phones */
